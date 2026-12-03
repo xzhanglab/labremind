@@ -66,7 +66,7 @@ def send_plain_email(
         return False
 
     if dry_run:
-        log.info("[dry-run] Would send email %r to %d recipient(s).", subject, len(recipients))
+        log.info("[dry-run] Would send email %r to %d recipient(s): %s.", subject, len(recipients),", ".join(recipients))
         return True
 
     try:
@@ -119,13 +119,14 @@ def send_calendar_invite(
 
     if dry_run:
         log.info(
-            "[dry-run] Would send invite %r (%s–%s %s, %s) to %d recipient(s).",
+            "[dry-run] Would send invite %r (%s–%s %s, %s) to %d recipient(s): %s.",
             subject,
             details.start.strftime("%Y-%m-%d %H:%M"),
             details.end.strftime("%H:%M"),
             details.time_zone,
             details.location,
             len(recipients),
+            ", ".join(recipients)
         )
         return True
 
@@ -184,7 +185,7 @@ def send_calendar_invite(
             server.login(sender_email, password)
             time.sleep(0.5)
             server.sendmail(sender_email, recipients, msg.as_string())
-        log.info("Calendar invite sent to %d attendees.", len(recipients))
+        log.info("Calendar invite sent to %d attendees: %s.", len(recipients), ", ".join(recipients))
         return True
     except smtplib.SMTPAuthenticationError:
         log.error("SMTP auth failed. Check EMAIL_USER and EMAIL_PASSWORD.")
@@ -243,7 +244,7 @@ def handle_holiday_event(
     batches = list(chunk_recipients(attendees, config.batch_size))
     bcc = config.bcc
     for i, batch in enumerate(batches, 1):
-        log.info("Sending holiday batch %d/%d (%d recipients).", i, len(batches), len(batch))
+        log.info("Sending holiday batch %d/%d (%d recipients): %s.", i, len(batches), len(batch), ", ".join(batch))
         ok &= send_plain_email(
             batch, subject, body, config.smtp_server, config.smtp_port, dry_run=dry_run, bcc=bcc
         )
@@ -263,7 +264,7 @@ def handle_regular_meeting(
     batches = list(chunk_recipients(attendees, config.batch_size))
     bcc = config.bcc
     for i, batch in enumerate(batches, 1):
-        log.info("Sending invite batch %d/%d (%d recipients).", i, len(batches), len(batch))
+        log.info("Sending invite batch %d/%d (%d recipients): %s.", i, len(batches), len(batch), ", ".join(batch))
         ok &= send_calendar_invite(
             batch, subject, event, config, description, dry_run=dry_run, bcc=bcc
         )

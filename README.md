@@ -20,7 +20,7 @@ flowchart LR
 | --- | --- | --- |
 | Schedule | `invite`, `teams` | Meeting dates, types, presenters, times, time zones, and locations |
 | Rotation | `generate-schedule` | Order of Data and Journal Club presenters |
-| Holidays | `generate-schedule`, `invite` | Days to skip, or send a no-meeting note |
+| Holidays | `generate-schedule` | Days to skip a meeting. `generate-schedule` turns them into Holiday rows in Schedule; `invite` sends a no-meeting note for these rows.
 | Emails | `invite` | Recipients of the email calendar invite |
 
 *Use these tab names exactly as shown. Renaming a tab will break the workflow that reads it.
@@ -55,7 +55,7 @@ The `Schedule` tab uses the following columns:
 - `generate-schedule` automatically adds missing columns and
   populates these fields using the configured defaults.
   Existing schedule rows are not modified.
-
+- Any `Type` listed in `holiday_vocab` in `cal_config.cfg` is treated as no meeting: `invite` sends a no-meeting email and teams shows a holiday line. See the example list in `example_config.cfg`.
 
 ## Quickstart
 
@@ -114,10 +114,10 @@ Notes: the URL contains a `sig` secret; treat it like a password (it lives in gi
 
 Every command accepts `--config PATH` to use a different config file (default: `cal_config.cfg`).
 
-Example cron (weekly invite + Teams digest):
+Example cron (daily invite scans + Thursday Teams digest):
 
 ```cron
-0 12 * * 4 cd /home/pi/labremind && ./venv/bin/python -m labremind invite --auto >> invite.log 2>&1
+0 12 * * * cd /home/pi/labremind && ./venv/bin/python -m labremind invite --auto >> invite.log 2>&1
 0 12 * * 4 cd /home/pi/labremind && ./venv/bin/python -m labremind teams >> teams.log 2>&1
 ```
 
